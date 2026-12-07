@@ -6,7 +6,7 @@
   "observability": { "enabled": true },
   "ai": { "binding": "AI" },
   "vars": {
-    "MODELO_IA": "@cf/qwen/qwen3-30b-a3b-fp8",
+    "MODELO_IA": "@cf/google/gemma-4-26b-a4b-it",
     "VOZ": "pt-BR-ThalitaMultilingualNeural",
     "TRATAMENTO": "Chefe",
     "AZURE_SPEECH_REGIAO": "",

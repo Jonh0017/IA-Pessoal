@@ -24,8 +24,7 @@ export async function ouvir(env: Env, audioBase64: string): Promise<string> {
     task: "transcribe",
     language: "pt",
     vad_filter: true,
-    condition_on_previous_text: false,
-    initial_prompt: "Conversa com a Lyra, assistente pessoal.",
+    // Sem initial_prompt: nos testes não melhorou a transcrição e às vezes dobrou o tempo.
   })) as { text?: string };
   return (saida?.text ?? "").trim();
 }

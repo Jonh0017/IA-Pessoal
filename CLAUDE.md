@@ -19,6 +19,12 @@ cd relogio && ./gradlew testDebugUnitTest lintDebug assembleRelease
 
 Antes de dar algo por pronto, os dois precisam passar, e o lint tem que dar "No issues found".
 
+## Modelos (testados em dez/2026)
+
+- Conversa: `@cf/google/gemma-4-26b-a4b-it`. Fala natural, acerta contas e é o mais barato. Reserva: `@cf/mistralai/mistral-small-3.1-24b-instruct`. O `qwen3-30b-a3b-fp8` foi aposentado pela Cloudflare.
+- Ouvido: `@cf/openai/whisper-large-v3-turbo`, sem `initial_prompt` (deixava mais lento). O Nova-3 acerta igual, mas custa 10× mais.
+- Testes manuais no `workers.dev`: mande um User-Agent de navegador ou Android. O padrão do Python leva o erro 1010 da Cloudflare.
+
 ## Regras
 
 - **Repositório público.** Nunca coloque no código, no APK, nos commits ou nos testes:
