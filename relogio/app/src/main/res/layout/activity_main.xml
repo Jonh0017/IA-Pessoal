@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/estado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:layout_marginEnd="28dp"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="@string/toque_para_falar"
+            android:textColor="@color/texto_suave"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/botao"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/botao_redondo"
+            android:backgroundTint="@color/parado"
+            android:contentDescription="@string/falar"
+            android:src="@drawable/ic_microfone" />
+
+        <ScrollView
+            android:id="@+id/rolagem"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:fadingEdgeLength="16dp"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ouvi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/texto_suave"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/resposta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.1"
+                    android:paddingBottom="12dp"
+                    android:textColor="@color/texto"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/configurar"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/configurar"
+        android:src="@drawable/ic_mais" />
+</FrameLayout>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lyra</string>
+    <string name="toque_para_falar">Toque para falar</string>
+    <string name="ouvindo">Ouvindo…</string>
+    <string name="pensando">Pensando…</string>
+    <string name="falando">Falando… (toque para parar)</string>
+    <string name="falar">Falar com a Lyra</string>
+    <string name="configurar">Configurar</string>
+    <string name="config_titulo">Configurar a Lyra</string>
+    <string name="config_endereco">Endereço do porteiro</string>
+    <string name="config_endereco_dica">lyra.seu-nome.workers.dev</string>
+    <string name="config_chave">Chave (só números)</string>
+    <string name="config_ouvir_ao_abrir">Ouvir assim que abrir</string>
+    <string name="config_salvar">Salvar e testar</string>
+    <string name="config_testando">Testando…</string>
+    <string name="config_ok">Conectado. A Lyra está pronta.</string>
+    <string name="config_endereco_invalido">Endereço inválido. Use o endereço https do porteiro.</string>
+    <string name="config_chave_vazia">Digite a chave.</string>
+    <string name="falta_configurar">Toque em ⋯ para configurar.</string>
+    <string name="sem_microfone">Preciso do microfone para ouvir você.</string>
+    <string name="microfone_ocupado">O microfone está ocupado.</string>
+    <string name="nao_ouvi">Não ouvi nada. Tente de novo.</string>
+    <string name="curto_demais">Fale depois do toque.</string>
+    <string name="sem_conexao">Sem conexão com a Lyra. Confira a internet.</string>
+    <string name="voce_disse">Você: %1$s</string>
+    <string name="versao">Versão %1$s</string>
+</resources>
