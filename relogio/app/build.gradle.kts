@@ -22,7 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "ia.pessoal.lyra"
-        minSdk = 28
+        // 26 = Android 8.0: muitos relógios dizem Android 9 mas rodam uma versão anterior.
+        minSdk = 26
         targetSdk = 37
         versionCode = numeroVersao
         versionName = "0.1.$numeroVersao"

@@ -64,6 +64,17 @@ jobs:
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
           -PversionCode=${{ github.run_number }}
           -PlyraEndereco="$LYRA_ENDERECO"
+      - name: Assinatura v1 + v2 (alguns relógios recusam APK só com v2)
+        if: env.LYRA_KEYSTORE != ''
+        env:
+          LYRA_KEYSTORE_SENHA: ${{ secrets.LYRA_KEYSTORE_SENHA }}
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" sign --ks "$LYRA_KEYSTORE" --ks-key-alias lyra \
+            --ks-pass env:LYRA_KEYSTORE_SENHA --key-pass env:LYRA_KEYSTORE_SENHA \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false "$APK"
+          "$APKSIGNER" verify -v --min-sdk-version 21 "$APK" | grep -E "Verifies|v1 scheme|v2 scheme"
       - uses: actions/upload-artifact@v7
         with:
           name: lyra-apk
