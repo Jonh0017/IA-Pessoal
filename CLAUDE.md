@@ -5,7 +5,7 @@ Assistente de voz para relógio Android. O relógio só grava e toca. Quem ouve,
 ## Mapa
 
 - `porteiro/`: Cloudflare Worker em TypeScript. `src/lyra.ts` é a persona, `src/ia.ts` usa Whisper e o modelo de linguagem, `src/voz.ts` usa o Azure Speech, `src/index.ts` tem as rotas e a chave.
-- `relogio/`: app Android em Kotlin com Views, sem AndroidX nem bibliotecas externas. minSdk 28, que é o Android 9 do relógio.
+- `relogio/`: app Android em Kotlin com Views, sem AndroidX nem bibliotecas externas. minSdk 26 (Android 8.0): relógios desse tipo às vezes rodam um Android mais antigo que o anunciado. O CI assina com v1 + v2.
   - A lógica pura fica em `Audio.kt`, `Protocolo.kt` e `Config.kt`, com testes JVM em `app/src/test`.
   - O que depende do Android fica em `Gravador.kt`, `Voz.kt`, `Porteiro.kt` e nas Activities.
 - `.github/workflows/lyra.yml`: testes dos dois lados. No `main`, publica o `lyra.apk` na Release `relogio`.
