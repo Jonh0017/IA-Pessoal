@@ -30,7 +30,8 @@ export function descreverHora(horaLocal?: string): string | null {
   if (!m) return null;
   const [, ano, mes, dia, hora, minuto] = m;
   const data = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia)));
-  if (Number.isNaN(data.getTime()) || Number(mes) < 1 || Number(mes) > 12) return null;
+  // Date.UTC "conserta" 31/02 para 03/03; data assim é recusada.
+  if (Number.isNaN(data.getTime()) || data.getUTCMonth() !== Number(mes) - 1 || data.getUTCDate() !== Number(dia)) return null;
   return `${DIAS[data.getUTCDay()]}, ${Number(dia)} de ${MESES[Number(mes) - 1]} de ${ano}, ${hora}:${minuto}`;
 }
 

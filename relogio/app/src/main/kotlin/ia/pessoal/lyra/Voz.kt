@@ -31,14 +31,26 @@ class Voz(contexto: Context, private val aoTerminar: () -> Unit) {
     private var player: MediaPlayer? = null
     private var tts: TextToSpeech? = null
     private var ttsPronto = false
+    private var ttsFalhou = false
+    /** Fala pedida antes de a voz do relógio terminar de ligar (id e texto). */
+    private var pendente: Pair<Int, String>? = null
     private var falaAtual = 0
 
     init {
         tts = TextToSpeech(contexto.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.setAudioAttributes(atributos)
-                tts?.setLanguage(Locale.forLanguageTag("pt-BR"))
-                ttsPronto = true
+            principal.post {
+                if (status == TextToSpeech.SUCCESS) {
+                    tts?.setAudioAttributes(atributos)
+                    tts?.setLanguage(Locale.forLanguageTag("pt-BR"))
+                    ttsPronto = true
+                } else {
+                    ttsFalhou = true
+                }
+                // A primeira resposta pode chegar antes de a voz ligar: fala agora.
+                pendente?.let { (id, texto) ->
+                    pendente = null
+                    if (id == falaAtual) falarAgora(id, texto)
+                }
             }
         }
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -87,6 +99,14 @@ class Voz(contexto: Context, private val aoTerminar: () -> Unit) {
     fun falarLocal(texto: String) {
         parar()
         val id = ++falaAtual
+        if (!ttsPronto && !ttsFalhou && tts != null) {
+            pendente = id to texto
+            return
+        }
+        falarAgora(id, texto)
+    }
+
+    private fun falarAgora(id: Int, texto: String) {
         val motor = tts
         if (!ttsPronto || motor == null) {
             principal.post { terminou("$id") }
@@ -100,6 +120,7 @@ class Voz(contexto: Context, private val aoTerminar: () -> Unit) {
     /** Interrompe sem avisar aoTerminar. */
     fun parar() {
         falaAtual++
+        pendente = null
         liberarPlayer()
         tts?.stop()
         audio.abandonAudioFocusRequest(foco)
