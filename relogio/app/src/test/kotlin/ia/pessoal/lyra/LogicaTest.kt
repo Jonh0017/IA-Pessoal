@@ -94,6 +94,34 @@ class ProtocoloTest {
         assertEquals(2, h.length())
         assertEquals("usuario", h.getJSONObject(0).getString("papel"))
         assertEquals("Olá, Chefe.", h.getJSONObject(1).getString("texto"))
+        assertTrue(dados.getBoolean("acoes"))
+    }
+
+    @Test
+    fun leAsAcoesEIgnoraAsEstranhas() {
+        val r = Protocolo.lerConversa(
+            """{"ouvi":"x","resposta":"Pronto.","acoes":[
+                {"tipo":"alarme","hora":6,"minuto":30,"rotulo":"Acordar"},
+                {"tipo":"timer","segundos":600,"rotulo":"Macarrão"},
+                {"tipo":"ligar","contato":"Mãe"},
+                {"tipo":"mensagem","contato":"Ana","texto":"Chego em 10"},
+                {"tipo":"alarme","hora":25,"minuto":0},
+                {"tipo":"formatar_relogio"},
+                "lixo"
+            ]}""",
+        )
+        assertEquals(
+            listOf(
+                Acao.Alarme(6, 30, "Acordar"),
+                Acao.Timer(600, "Macarrão"),
+                Acao.Ligar("Mãe"),
+                Acao.Mensagem("Ana", "Chego em 10"),
+            ),
+            r.acoes,
+        )
+        assertFalse(r.acoes[0].abreOutraTela)
+        assertTrue(r.acoes[2].abreOutraTela)
+        assertTrue(Protocolo.lerConversa("""{"ouvi":"x","resposta":"y"}""").acoes.isEmpty())
     }
 
     @Test
@@ -172,5 +200,52 @@ class EnderecoTest {
         assertNull(Config.normalizarEndereco("https://lyra.nome.workers.dev/?x=1"))
         assertNull(Config.normalizarEndereco("https://eu:senha@lyra.nome.workers.dev"))
         assertNull(Config.normalizarEndereco("https://lyra nome.dev"))
+    }
+}
+
+class ContatosTest {
+    private val agenda = listOf(
+        Contatos.Contato("Mãe", "+55 11 90000-0001"),
+        Contatos.Contato("João Pedro Silva", "+55 11 90000-0002"),
+        Contatos.Contato("Joana", "+55 11 90000-0003"),
+        Contatos.Contato("Ana Trabalho", "+55 11 90000-0004"),
+        Contatos.Contato("Ana", "+55 11 90000-0005"),
+    )
+
+    @Test
+    fun achaSemAcentoNemMaiuscula() {
+        assertEquals("+55 11 90000-0001", Contatos.melhor("minha mãe", agenda)?.numero)
+        assertEquals("+55 11 90000-0001", Contatos.melhor("pra minha mae", agenda)?.numero)
+        assertEquals("+55 11 90000-0002", Contatos.melhor("joao", agenda)?.numero)
+    }
+
+    @Test
+    fun prefereONomeExato() {
+        assertEquals("+55 11 90000-0005", Contatos.melhor("Ana", agenda)?.numero)
+        assertEquals("+55 11 90000-0002", Contatos.melhor("silva", agenda)?.numero)
+        assertNull(Contatos.melhor("Carlos", agenda))
+        assertNull(Contatos.melhor("Jo", agenda))
+    }
+
+    @Test
+    fun reconheceNumeroDito() {
+        assertEquals("11987654321", Contatos.numeroDito("11 98765-4321"))
+        assertEquals("+5511987654321", Contatos.numeroDito("+55 11 98765 4321"))
+        assertNull(Contatos.numeroDito("Ana"))
+        assertNull(Contatos.numeroDito("Ana 2"))
+    }
+}
+
+class EscolhaDeVozTest {
+    @Test
+    fun prefereBrasilDepoisQualidadeDepoisRede() {
+        val ptPt = EscolhaDeVoz.pontos(500, true, false, doBrasil = false)
+        val brSimples = EscolhaDeVoz.pontos(300, false, false, doBrasil = true)
+        val brBoa = EscolhaDeVoz.pontos(400, false, false, doBrasil = true)
+        val brBoaRede = EscolhaDeVoz.pontos(400, true, false, doBrasil = true)
+        assertTrue(brSimples > ptPt)
+        assertTrue(brBoa > brSimples)
+        assertTrue(brBoaRede > brBoa)
+        assertEquals(Int.MIN_VALUE, EscolhaDeVoz.pontos(500, true, true, doBrasil = true))
     }
 }

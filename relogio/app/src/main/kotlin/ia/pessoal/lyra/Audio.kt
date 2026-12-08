@@ -81,3 +81,14 @@ class DetectorDeFala(
             (!falou && ms >= esperaSemFalaMs)
     }
 }
+
+/** Nota de uma voz do Android para a Lyra. Maior é melhor. */
+object EscolhaDeVoz {
+    fun pontos(qualidade: Int, precisaDeRede: Boolean, naoInstalada: Boolean, doBrasil: Boolean): Int {
+        if (naoInstalada) return Int.MIN_VALUE
+        var p = qualidade // 100 (muito baixa) a 500 (muito alta)
+        if (doBrasil) p += 1000 // português de Portugal só se não houver do Brasil
+        if (precisaDeRede) p += 50 // no Google, as vozes de rede são as neurais
+        return p
+    }
+}

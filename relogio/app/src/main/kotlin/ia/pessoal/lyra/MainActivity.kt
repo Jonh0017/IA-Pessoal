@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var voz: Voz
     private lateinit var gravador: Gravador
     private lateinit var rede: ExecutorService
+    private lateinit var acoes: Acoes
 
     private lateinit var estadoTexto: TextView
     private lateinit var botao: ImageButton
@@ -35,7 +36,9 @@ class MainActivity : Activity() {
 
     private var estado = Estado.PARADO
     /** Muda a cada pedido; resposta de pedido velho é ignorada. */
-    private var rodada = 0
+    @Volatile private var rodada = 0
+    /** Ligação ou SMS que abre depois que a Lyra termina de falar. */
+    private var pendentes: List<Acao> = emptyList()
     private var ouvirQuandoPronto = false
     private var configJaAberta = false
 
@@ -44,7 +47,11 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         config = Config(this)
         rede = Executors.newSingleThreadExecutor()
-        voz = Voz(this) { if (estado == Estado.FALANDO) mudar(Estado.PARADO) }
+        acoes = Acoes(this)
+        voz = Voz(this) {
+            if (estado == Estado.FALANDO) mudar(Estado.PARADO)
+            abrirPendentes()
+        }
         gravador = Gravador(aoNivel = ::mostrarNivel, aoTerminar = ::aoGravar)
 
         estadoTexto = findViewById(R.id.estado)
@@ -128,6 +135,7 @@ class MainActivity : Activity() {
             return
         }
         voz.parar()
+        pendentes = emptyList()
         vibrar()
         mudar(Estado.OUVINDO)
         gravador.iniciar()
@@ -135,6 +143,13 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == PEDIDO_CONTATOS) {
+            // Com ou sem permissão, segue: sem ela, o SMS abre sem destinatário e a ligação avisa.
+            val lista = pendentes
+            pendentes = emptyList()
+            lista.firstNotNullOfOrNull { acoes.executar(it) }?.let(::mostrarEstado)
+            return
+        }
         if (requestCode != PEDIDO_MICROFONE) return
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             comecarAOuvir()
@@ -146,6 +161,19 @@ class MainActivity : Activity() {
     private fun pararDeFalar() {
         voz.parar()
         mudar(Estado.PARADO)
+        abrirPendentes()
+    }
+
+    /** Abre a ligação ou o SMS pedidos; se precisar, pede antes para ler os contatos. */
+    private fun abrirPendentes() {
+        if (pendentes.isEmpty()) return
+        if (acoes.precisaDosContatos(pendentes)) {
+            requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), PEDIDO_CONTATOS)
+            return
+        }
+        val lista = pendentes
+        pendentes = emptyList()
+        lista.firstNotNullOfOrNull { acoes.executar(it) }?.let(::mostrarEstado)
     }
 
     // ---- Depois de gravar ----
@@ -189,14 +217,21 @@ class MainActivity : Activity() {
                     }
                     return@execute
                 }
+                if (minhaRodada != rodada) return@execute
+
+                // Alarme e timer já: se o relógio não conseguir, a Lyra fala isso em vez de dizer que fez.
+                val falhas = r.acoes.filterNot { it.abreOutraTela }.mapNotNull { acoes.executar(it) }
+                val fala = if (falhas.isEmpty()) r.resposta else falhas.joinToString(" ")
+                val depois = r.acoes.filter { it.abreOutraTela }
+
                 Lyra.historico.adicionar(Fala.USUARIO, r.ouvi)
-                Lyra.historico.adicionar(Fala.LYRA, r.resposta)
-                naTela(minhaRodada) { mostrarConversa(r) }
+                Lyra.historico.adicionar(Fala.LYRA, fala)
+                naTela(minhaRodada) { mostrarConversa(r.ouvi, fala) }
 
                 var temMp3 = false
                 if (usarVozDaNuvem) {
                     try {
-                        arquivoVoz.writeBytes(porteiro.voz(r.resposta))
+                        arquivoVoz.writeBytes(porteiro.voz(fala))
                         temMp3 = true
                     } catch (e: ErroPorteiro) {
                         if (e.status == 503) Lyra.vozDaNuvem = false
@@ -204,8 +239,9 @@ class MainActivity : Activity() {
                     }
                 }
                 naTela(minhaRodada) {
+                    pendentes = depois
                     mudar(Estado.FALANDO)
-                    if (temMp3) voz.tocarMp3(arquivoVoz, r.resposta) else voz.falarLocal(r.resposta)
+                    if (temMp3) voz.tocarMp3(arquivoVoz, fala) else voz.falarLocal(fala)
                 }
             } catch (e: ErroPorteiro) {
                 naTela(minhaRodada) {
@@ -267,9 +303,9 @@ class MainActivity : Activity() {
         estadoTexto.text = texto
     }
 
-    private fun mostrarConversa(r: Resposta) {
-        ouviTexto.text = getString(R.string.voce_disse, r.ouvi)
-        respostaTexto.text = r.resposta
+    private fun mostrarConversa(ouvi: String, resposta: String) {
+        ouviTexto.text = getString(R.string.voce_disse, ouvi)
+        respostaTexto.text = resposta
         rolagem.scrollTo(0, 0)
     }
 
@@ -287,6 +323,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val PEDIDO_MICROFONE = 1
+        private const val PEDIDO_CONTATOS = 2
     }
 }
 
