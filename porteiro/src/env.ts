@@ -9,6 +9,9 @@ export interface Env {
   /** Região do recurso do Azure AI Speech, ex.: brazilsouth, eastus. */
   AZURE_SPEECH_REGIAO?: string;
 
+  /** Memória de longo prazo da Lyra (Workers KV). Opcional: sem ela, as ferramentas de memória somem. */
+  MEMORIA?: KVNamespace;
+
   /** Modelo de conversa do Workers AI. */
   MODELO_IA: string;
   /** Voz do Azure. */

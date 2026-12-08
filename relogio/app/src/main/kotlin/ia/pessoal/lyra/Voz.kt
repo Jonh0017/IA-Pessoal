@@ -42,6 +42,7 @@ class Voz(contexto: Context, private val aoTerminar: () -> Unit) {
                 if (status == TextToSpeech.SUCCESS) {
                     tts?.setAudioAttributes(atributos)
                     tts?.setLanguage(Locale.forLanguageTag("pt-BR"))
+                    escolherMelhorVoz()
                     ttsPronto = true
                 } else {
                     ttsFalhou = true
@@ -69,6 +70,33 @@ class Voz(contexto: Context, private val aoTerminar: () -> Unit) {
                 principal.post { terminou(id) }
             }
         })
+    }
+
+    /**
+     * O padrão do Android costuma ser a voz mais simples. Escolhe a pt-BR de maior qualidade instalada
+     * (as vozes "de rede" do Google são neurais e soam bem mais humanas; sem internet, o motor usa a local).
+     */
+    private fun escolherMelhorVoz() {
+        val motor = tts ?: return
+        val vozes = try {
+            motor.voices
+        } catch (_: Exception) {
+            null
+        } ?: return
+        val melhor = vozes
+            .filter { it.locale.language == "pt" && (it.locale.country.isEmpty() || it.locale.country == "BR") }
+            .maxByOrNull {
+                EscolhaDeVoz.pontos(
+                    qualidade = it.quality,
+                    precisaDeRede = it.isNetworkConnectionRequired,
+                    naoInstalada = TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features,
+                    doBrasil = it.locale.country == "BR",
+                )
+            } ?: return
+        try {
+            motor.voice = melhor
+        } catch (_: Exception) {
+        }
     }
 
     /** Toca o MP3; se falhar, usa a voz do relógio com o mesmo texto. */

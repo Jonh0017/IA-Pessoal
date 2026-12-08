@@ -24,5 +24,9 @@
     <string name="curto_demais">Fale depois do toque.</string>
     <string name="sem_conexao">Sem conexão com a Lyra. Confira a internet.</string>
     <string name="voce_disse">Você: %1$s</string>
+    <string name="sem_app_alarme">Não achei o app de alarme do relógio, então não marquei nada.</string>
+    <string name="sem_app_telefone">Este relógio não tem app de telefone.</string>
+    <string name="sem_app_sms">Este relógio não tem app de mensagens.</string>
+    <string name="contato_nao_achado">Não achei %1$s nos contatos.</string>
     <string name="versao">Versão %1$s</string>
 </resources>

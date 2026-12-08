@@ -28,6 +28,22 @@ flowchart LR
 
 Leal, calma, eficiente e com humor seco na medida. Ela vai direto ao ponto, antecipa o próximo passo e responde em uma a três frases. Afinal, a resposta vira voz num relógio.
 
+### O que ela faz
+
+| Pedido | Como | Onde |
+|---|---|---|
+| "Me acorda às seis e meia" | Alarme pelo app de alarme do relógio | Relógio |
+| "Timer de doze minutos" | Timer pelo app de alarme do relógio | Relógio |
+| "Me lembra daqui a 40 minutos de tirar o bolo" | Alarme com o texto do lembrete (até 24 horas) | Relógio |
+| "Liga pra minha mãe" | Abre a discagem; você confirma | Relógio (contatos) |
+| "Manda pra Ana que chego em dez minutos" | Abre o SMS pronto; você confirma o envio | Relógio (contatos) |
+| "Vai chover amanhã?" | [Open-Meteo](https://open-meteo.com); sem cidade, usa a região aproximada pelo IP | Porteiro |
+| "Quanto tá o dólar?" | Coinbase; reserva: Frankfurter (BCE) | Porteiro |
+| "Quem foi Santos Dumont?" | Resumo da Wikipédia em português | Porteiro |
+| "Lembra que meu café é sem açúcar" | Memória de longo prazo no Workers KV; "esquece aquilo" apaga | Porteiro |
+
+Ela nunca diz que fez algo sem ter usado a ferramenta. Se o relógio não conseguir marcar, ela fala isso. Ligação e mensagem nunca saem sem você confirmar na tela.
+
 ## Montar a sua
 
 ### 1. Porteiro na Cloudflare
@@ -42,6 +58,8 @@ npx wrangler deploy
 Depois, no painel da Cloudflare, abra **Workers & Pages → lyra → Settings → Variables and Secrets** e crie o segredo `LYRA_CHAVE`. Use um número longo, de 12 dígitos ou mais. Ele é a senha do relógio.
 
 Para conferir, abra `https://lyra.SEU-SUBDOMINIO.workers.dev/saude`.
+
+**Memória (opcional).** Crie um KV com `npx wrangler kv namespace create MEMORIA` e troque o `id` em `kv_namespaces` no `wrangler.jsonc`. Sem KV, a Lyra funciona sem memória de longo prazo.
 
 **Voz da nuvem (opcional).** Crie um recurso *Speech* no plano F0 do Azure e adicione:
 
@@ -83,13 +101,13 @@ Sem eles, o APK sai com a assinatura de depuração.
 | `GET /saude` | não | Estado: versão, modelo e voz. Não mostra segredos. |
 | `GET /app` | não | Redireciona para o APK mais recente. |
 | `GET /confere` | sim | Só confere a chave. Não gasta IA. |
-| `POST /conversa` | sim | `{audio_base64 \| texto, hora_local?, historico?}` → `{ouvi, resposta, ms}` |
+| `POST /conversa` | sim | `{audio_base64 \| texto, hora_local?, historico?, acoes?}` → `{ouvi, resposta, acoes, ferramentas, ms}`. `acoes: true` diz que o app sabe executar alarme, timer, ligação e SMS. |
 | `POST /voz` | sim | `{texto}` → `audio/mpeg`. Responde 503 se a voz da nuvem estiver desligada. |
 
 ## Próximos passos
 
 - **Fase PC:** um computador com GPU se conecta ao porteiro, sem abrir portas, para usar modelos maiores e uma voz local. Quando o PC estiver desligado, a nuvem continua respondendo.
-- Ferramentas reais: lembretes, agenda e clima. Até lá, a Lyra nunca finge que fez algo.
+- Mais ferramentas: agenda, notícias e lembretes além de 24 horas.
 
 ## Licença
 

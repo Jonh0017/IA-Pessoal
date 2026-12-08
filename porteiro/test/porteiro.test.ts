@@ -31,6 +31,11 @@ describe("texto para fala", () => {
     const t = paraFala("**Claro!** 😀\n- primeiro\n- segundo\nVeja [aqui](https://x.com) e https://y.com");
     expect(t).toBe("Claro! primeiro segundo Veja aqui e");
   });
+  it("tira a marca de raciocínio do Gemma 4", () => {
+    expect(paraFala("<|channel>simthought <channel|>Vai sim, Chefe.")).toBe("Vai sim, Chefe.");
+    expect(paraFala("Pronto.<|channel>thought\npensando")).toBe("Pronto.");
+  });
+
   it("tira o raciocínio, inclusive cortado no meio", () => {
     expect(semRaciocinio("<think>hmm</think>Oi")).toBe("Oi");
     expect(semRaciocinio("Oi<think>sem fim")).toBe("Oi");
@@ -55,11 +60,19 @@ describe("personalidade e contexto", () => {
     expect(descreverHora("2026-02-31T10:00:00-03:00")).toBeNull();
     expect(descreverHora("2026-13-01T10:00:00-03:00")).toBeNull();
   });
-  it("deixa claro que ela ainda não age fora da conversa", () => {
+  it("lista as ferramentas e mantém a regra de honestidade", () => {
     const s = instrucoes({ tratamento: "Senhor" });
-    expect(s).toContain("NÃO consegue marcar lembretes");
-    expect(s).toContain("Nunca diga que fez");
-    expect(s).toContain("Isso eu ainda não consigo, Senhor.");
+    expect(s).toContain("alarme, timer, lembrete");
+    expect(s).toContain("NÃO consegue");
+    expect(s).toContain("Nunca diga que fez algo sem ter usado a ferramenta");
+    expect(s).toContain("ainda não mando, Senhor.");
+    expect(s).not.toContain("Memória:");
+  });
+
+  it("põe a memória e os fatos guardados nas instruções", () => {
+    const s = instrucoes({ tratamento: "Chefe", memoria: true, fatos: ["Gosta de café sem açúcar."] });
+    expect(s).toContain("Memória:");
+    expect(s).toContain("- Gosta de café sem açúcar.");
   });
   it("aceita só histórico válido e guarda as 8 últimas falas", () => {
     const entrada = [

@@ -1,8 +1,17 @@
 // Ajustes de texto: o que o modelo escreve vira fala no relógio.
 
-/** Tira raciocínio que alguns modelos devolvem entre <think> e </think>. */
+/**
+ * Tira o raciocínio que alguns modelos devolvem: <think>...</think> (Qwen e outros)
+ * e <|channel>thought ... <channel|> (Gemma 4, às vezes mesmo com o raciocínio desligado).
+ */
 export function semRaciocinio(texto: string): string {
-  return texto.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<think>[\s\S]*$/i, "").trim();
+  return texto
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/<think>[\s\S]*$/i, "")
+    .replace(/<\|channel>[\s\S]*?<channel\|>/g, "")
+    .replace(/<\|channel>[\s\S]*$/, "")
+    .replace(/<\|?[a-z_]+\|>|<\|[a-z_]+\|?>/gi, "")
+    .trim();
 }
 
 /** Deixa a resposta boa para ouvir: sem markdown, emojis, listas e links. */

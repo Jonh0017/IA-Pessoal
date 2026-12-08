@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   "ai": { "binding": "AI" },
+  // Memória de longo prazo da Lyra. O id não é segredo: sem o token da conta ninguém acessa.
+  "kv_namespaces": [{ "binding": "MEMORIA", "id": "804e6b73844d448e9682bf68651bf09b" }],
   "vars": {
     "MODELO_IA": "@cf/google/gemma-4-26b-a4b-it",
     "VOZ": "pt-BR-ThalitaMultilingualNeural",
