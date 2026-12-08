@@ -51,7 +51,12 @@ jobs:
           KEYSTORE_B64: ${{ secrets.LYRA_KEYSTORE_B64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lyra.jks"
+            # Tira espaços e quebras de linha que a cópia do arquivo costuma trazer.
+            if ! printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/lyra.jks"; then
+              echo "::error::LYRA_KEYSTORE_B64 não é base64 válido. Cole de novo o conteúdo inteiro do arquivo LYRA_KEYSTORE_B64.txt."
+              exit 1
+            fi
+            echo "Chaveiro com $(wc -c < "$RUNNER_TEMP/lyra.jks") bytes (o certo é 4212)."
             echo "LYRA_KEYSTORE=$RUNNER_TEMP/lyra.jks" >> "$GITHUB_ENV"
           else
             echo "::warning::Sem LYRA_KEYSTORE_B64: o APK sai com assinatura de depuração e cada versão nova pede desinstalar a anterior."
