@@ -51,6 +51,10 @@ describe("personalidade e contexto", () => {
     expect(s).toContain('"Chefe"');
     expect(s).toContain("7 de dezembro de 2026, 08:00");
   });
+  it("recusa data impossível em vez de mudar o dia", () => {
+    expect(descreverHora("2026-02-31T10:00:00-03:00")).toBeNull();
+    expect(descreverHora("2026-13-01T10:00:00-03:00")).toBeNull();
+  });
   it("deixa claro que ela ainda não age fora da conversa", () => {
     const s = instrucoes({ tratamento: "Senhor" });
     expect(s).toContain("NÃO consegue marcar lembretes");

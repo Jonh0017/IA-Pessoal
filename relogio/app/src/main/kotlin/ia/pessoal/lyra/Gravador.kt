@@ -88,6 +88,7 @@ class Gravador(
                         falhou = true
                         break
                     }
+                    if (n == 0) Thread.sleep(5) // não gira em falso se o microfone atrasar
                     lidos += n
                 }
                 saida.write(buffer, 0, lidos)
